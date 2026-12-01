@@ -47,6 +47,22 @@ function verifyLocalLinks(page) {
     }
   }
 }
+function verifyReferences(document, references) {
+  const panel = document.querySelector('.reference-panel');
+  if (!references.length) {
+    check(!panel, 'Empty reference lists are omitted');
+    return;
+  }
+  check(panel.querySelectorAll(':scope > .source-list a').length === Math.min(3, references.length), 'At most three references are previewed');
+  const more = panel.querySelector('details.source-more');
+  if (references.length > 3) {
+    const expectedLabel = '참고 문서 ' + (references.length - 3) + '개 더 보기';
+    check(more && !more.hasAttribute('open') && more.querySelector('summary').textContent === expectedLabel, 'Additional references are collapsed with a count');
+  } else {
+    check(!more, 'Short lists do not need a toggle');
+  }
+  assert.deepEqual(Array.from(panel.querySelectorAll('a'), link => link.getAttribute('href')), Array.from(references, ([, url]) => url));
+}
 const entry = openPage('index.html');
 const home = openPage('fields/index.html');
 const courses = Object.values(home.courses);
@@ -80,6 +96,7 @@ for (const course of courses) {
   check(overview.document.querySelector('.field-guide-card h2').textContent === '분야 소개', 'Field description has a distinct heading');
   check(!overview.document.querySelector('#courseIntroduction [onclick]'), 'Field introduction uses working standalone links');
   check(!!overview.document.getElementById('courseModules'), 'Direct jump to teaching modules');
+  verifyReferences(overview.document, course.sources);
   verifyLocalLinks(overview);
   for (const lesson of course.modules.flatMap(m => m.lessons)) {
     check(!ids.has(lesson.id), `Unique ID ${lesson.id}`); ids.add(lesson.id);
@@ -94,6 +111,7 @@ for (const course of courses) {
     check(!page.document.querySelector('#roadmap, #courseIntroduction'), 'Field introduction does not repeat inside each lesson');
     const elements = [...page.document.querySelectorAll('[id]')].map(el => el.id);
     check(new Set(elements).size === elements.length, 'No duplicate DOM IDs');
+    verifyReferences(page.document, lesson.references || course.sources);
     verifyLocalLinks(page);
     lessonCount++;
   }

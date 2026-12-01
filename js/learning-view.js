@@ -17,10 +17,15 @@
       return owner ? `${owner === fromKey ? '' : `../${owner}/`}${slug(id)}.html` : './';
     }
 
-    function sources(references) {
-      return `<ul class="source-list">${references.map(([title, url]) => `
-        <li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a></li>`).join('')}
-      </ul><p class="caption">무료로 읽는 공식 참고 문서입니다. 필요한 절을 찾아 본문의 설명과 함께 확인하세요.</p>`;
+    function sources(heading, references) {
+      if (!references.length) return '';
+      const previewLimit = 3;
+      const extra = references.slice(previewLimit);
+      const list = links => `<ul class="source-list">${links.map(([title, url]) => `
+        <li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} <span aria-hidden="true">↗</span></a></li>`).join('')}
+      </ul>`;
+      const more = extra.length ? `<details class="source-more"><summary>참고 문서 ${extra.length}개 더 보기</summary>${list(extra)}</details>` : '';
+      return `<section class="reference-panel"><h2>${esc(heading)}</h2>${list(references.slice(0, previewLimit))}${more}</section>`;
     }
 
     function stats(course) {
@@ -120,7 +125,7 @@
             ${key === 'foundation' ? '<a href="../../guides/linux.html">C·Linux 차시에서 사용할 WSL 준비 안내 ↗</a>' : ''}</section>
             <section class="prereq-panel"><div class="overline">OFFLINE LAB</div><h2>자료를 먼저 챙겨두기</h2><p>예제와 분석 자료는 이 사이트에서 내려받습니다. 외부 계정이나 유료 실습 서버가 필요하지 않습니다.</p><a class="learning-button" href="../../labs/${key}.zip" download>${esc(course.title)} ZIP ↓</a></section>
           </aside></div>
-        <section class="reference-panel"><h2>더 알아보기</h2>${sources(course.sources)}</section>${backup()}`;
+        ${sources('더 알아보기', course.sources)}${backup()}`;
     }
 
     function codeBlock(code, id, label = '예제 · 명령 또는 관찰 절차', copy = false) {
@@ -232,7 +237,7 @@
           <nav class="lesson-pagination" aria-label="${route?'경로의 이전·다음 단계':'이전·다음 차시'}">${index > 0 ? `<a href="${lessonHref(lessons[index - 1].id, key)}"><small>← 이전 ${route?'단계':'차시'}</small>${esc(lessons[index - 1].title)}</a>` : `<a href="./"><small>← ${route?'학습 경로':'전체 과정'}</small>${route?'경로':'분야'} 목차로</a>`}
             ${index < lessons.length - 1 ? `<a href="${lessonHref(lessons[index + 1].id, key)}"><small>다음 ${route?'단계':'차시'} →</small>${esc(lessons[index + 1].title)}</a>` : `<a href="${route?'project.html':`../../projects/${key}.html`}"><small>다음 단계 →</small>${route?'경로':'분야'} 종합 프로젝트</a>`}</nav>
           ${route?`<p class="caption"><a href="../../tracks/${key}/${slug(id)}.html">이 차시를 ${esc(course.title)} 분야 과정으로 보기 ↗</a></p>`:''}
-          <section class="reference-panel"><h2>이 차시의 참고 문서</h2>${sources(lesson.references || course.sources)}</section>${backup()}
+          ${sources('이 차시의 참고 문서', lesson.references || course.sources)}${backup()}
         </div></article>`;
     }
 

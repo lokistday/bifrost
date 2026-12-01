@@ -525,14 +525,47 @@
 }
 
 .source-list {
-  font-size: 12px;
+  margin-block: 8px 0;
   padding-left: 18px;
-  line-height: 2;
+  font-size: 14px;
+  line-height: 1.55;
 }
-
+.source-list li + li { margin-top: 5px; }
 .source-list a {
   color: var(--course-accent,var(--teal));
+  overflow-wrap: anywhere;
 }
+.source-list a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+.source-more { margin-top: 9px; }
+.source-more > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--course-accent,var(--teal));
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.source-more > summary::-webkit-details-marker { display: none; }
+.source-more > summary:hover { background: var(--surface-raised); }
+.source-more > summary::after {
+  content: '';
+  width: .55em;
+  height: .55em;
+  flex: none;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.source-more[open] > summary::after { transform: rotate(225deg); }
+.source-more > .source-list { margin-top: 12px; }
 
 .storage-panel {
   margin-top: 28px;
